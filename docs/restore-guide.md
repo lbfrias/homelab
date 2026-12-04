@@ -65,6 +65,20 @@ kubectl port-forward svc/home-assistant -n home 8123:8123
 
 ## Partial Recovery
 
+### Media Storage Outage
+
+These media workloads are intentionally paused at `replicas: 0` while their storage is unavailable:
+
+- Bazarr
+- Jellyfin
+- Kavita
+- Mylar3
+- Radarr
+- Sonarr
+- Transmission (including its Flood sidecar)
+
+Their PVCs and other storage resources are left intact. After replacing the failed drives, restore and verify the required storage first. Then set `spec.replicas` back to `1` in each workload's `manifests/apps/media/<app>/deployment.yaml`, commit and push the changes, and allow Flux to reconcile. Check that the pods are ready with `kubectl get pods -n media`.
+
 ### Single Node Failure
 
 K3s with 3 control plane nodes survives 1 node failure:
